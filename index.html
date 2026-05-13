@@ -1,0 +1,1175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="description" content="Towards On-Policy Data Evolution for Visual-Native Multimodal Deep Search Agents" />
+  <meta name="keywords" content="ODE, On-policy Data Evolution, multimodal deep search, visual-native agents, image bank" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Towards On-Policy Data Evolution for Visual-Native Multimodal Deep Search Agents</title>
+
+  <link href="https://fonts.googleapis.com/css?family=Google+Sans|Noto+Sans|Castoro" rel="stylesheet" />
+  <link rel="stylesheet" href="./css/bulma.min.css" />
+  <link rel="stylesheet" href="./css/fontawesome.all.min.css" />
+  <style>
+    :root {
+      --blue: #0f766e;
+      --cyan: #b45309;
+      --violet: #2f3f36;
+      --ink: #17231f;
+      --muted: #66746e;
+      --soft: #fffaf0;
+      --line: #e8dcc8;
+    }
+
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: "Google Sans", "Noto Sans", Arial, sans-serif;
+      color: var(--ink);
+      background: #fffaf5;
+    }
+    a { color: var(--blue); }
+    a:hover { color: #0a5f58; }
+
+    .navbar.is-fixed-top {
+      background: rgba(255, 250, 240, .80) !important;
+      backdrop-filter: saturate(180%) blur(20px);
+      -webkit-backdrop-filter: saturate(180%) blur(20px);
+      border-bottom: 1px solid rgba(232, 220, 200, .78);
+      box-shadow: 0 1px 20px rgba(47, 63, 54, .06);
+    }
+    .navbar-item {
+      color: #4e5f58 !important;
+      font-weight: 600;
+      transition: color .2s, transform .2s;
+    }
+    .navbar-item:hover {
+      color: var(--blue) !important;
+      transform: translateY(-1px);
+    }
+    .ode-brand {
+      display: inline-flex;
+      align-items: center;
+      gap: .62rem;
+      font-weight: 800;
+      color: var(--ink);
+      letter-spacing: -.02em;
+    }
+    .ode-brand-mark {
+      width: 32px;
+      height: 32px;
+      border-radius: 999px;
+      background:
+        linear-gradient(135deg, rgba(255, 255, 255, .18), transparent),
+        linear-gradient(135deg, #0f766e, #c27a21 58%, #17231f);
+      box-shadow: 0 8px 24px rgba(15, 118, 110, .22);
+      position: relative;
+      overflow: hidden;
+    }
+    .ode-brand-mark::before {
+      content: "";
+      position: absolute;
+      inset: 7px;
+      border: 2px solid rgba(255, 255, 255, .82);
+      border-radius: 50%;
+    }
+    .ode-brand-mark::after {
+      content: "";
+      position: absolute;
+      width: 15px;
+      height: 3px;
+      background: rgba(255, 255, 255, .9);
+      right: 4px;
+      bottom: 8px;
+      transform: rotate(-25deg);
+      border-radius: 99px;
+    }
+
+    .hero {
+      background:
+        radial-gradient(circle at 16% 12%, rgba(15, 118, 110, .20), transparent 26rem),
+        radial-gradient(circle at 88% 18%, rgba(180, 83, 9, .16), transparent 24rem),
+        radial-gradient(circle at 50% 100%, rgba(47, 63, 54, .10), transparent 30rem),
+        repeating-linear-gradient(90deg, rgba(47, 63, 54, .035) 0 1px, transparent 1px 42px),
+        linear-gradient(135deg, #fff7e8 0%, #eef7ed 36%, #fffaf5 62%, #f4ead6 100%) !important;
+      background-size: auto !important;
+      animation: none !important;
+      position: relative !important;
+      overflow: hidden !important;
+      padding: 6rem 0 3rem !important;
+    }
+    .hero::after {
+      content: "ODE";
+      position: absolute;
+      right: 3vw;
+      bottom: 2vh;
+      z-index: 0;
+      font-family: "Castoro", Georgia, serif;
+      font-size: min(24vw, 18rem);
+      line-height: 1;
+      letter-spacing: -.14em;
+      color: rgba(23, 35, 31, .052);
+      pointer-events: none;
+    }
+    .ode-hero {
+      min-height: 100vh !important;
+      display: flex !important;
+      align-items: center !important;
+    }
+    .hero-orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(80px);
+      opacity: .45;
+      pointer-events: none;
+      will-change: transform;
+    }
+    .hero-orb.orb-1 {
+      width: 500px;
+      height: 500px;
+      background: radial-gradient(circle, rgba(15, 118, 110, .72) 0%, transparent 70%);
+      top: -120px;
+      left: -100px;
+      animation: orbFloat1 18s ease-in-out infinite;
+    }
+    .hero-orb.orb-2 {
+      width: 420px;
+      height: 420px;
+      background: radial-gradient(circle, rgba(180, 83, 9, .58) 0%, transparent 70%);
+      bottom: -90px;
+      right: -70px;
+      animation: orbFloat2 22s ease-in-out infinite;
+    }
+    .hero-orb.orb-3 {
+      width: 310px;
+      height: 310px;
+      background: radial-gradient(circle, rgba(47, 63, 54, .50) 0%, transparent 70%);
+      top: 38%;
+      left: 58%;
+      animation: orbFloat3 15s ease-in-out infinite;
+    }
+    @keyframes orbFloat1 {
+      0%, 100% { transform: translate(0, 0) scale(1); }
+      33% { transform: translate(60px, 40px) scale(1.1); }
+      66% { transform: translate(-30px, 60px) scale(.95); }
+    }
+    @keyframes orbFloat2 {
+      0%, 100% { transform: translate(0, 0) scale(1); }
+      50% { transform: translate(-50px, -40px) scale(1.15); }
+    }
+    @keyframes orbFloat3 {
+      0%, 100% { transform: translate(0, 0) scale(1); }
+      50% { transform: translate(40px, -50px) scale(1.1); }
+    }
+    .ode-hero .hero-body {
+      width: 100%;
+      z-index: 1;
+    }
+    .publication-title {
+      max-width: 1400px;
+      margin: 0 auto;
+      font-family: "Castoro", Georgia, serif;
+      line-height: 1.02 !important;
+      letter-spacing: -.055em;
+      font-weight: 400 !important;
+      background: linear-gradient(105deg, #17231f 0%, #0f766e 58%, #b45309 100%) !important;
+      background-size: 100% 100% !important;
+      -webkit-background-clip: text !important;
+      -webkit-text-fill-color: transparent !important;
+      background-clip: text !important;
+      animation: none !important;
+    }
+    .publication-title span {
+      display: block;
+    }
+    .publication-title .title-line {
+      font-size: clamp(2.08rem, 3.35vw, 3.72rem);
+      line-height: 1.05;
+      margin-bottom: .12rem;
+      white-space: nowrap;
+    }
+    .ode-hero-stats {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0;
+      margin: 0 auto 1rem;
+      max-width: 920px;
+      width: fit-content;
+      padding: .95rem 1.1rem;
+      border: 1px solid rgba(232, 220, 200, .86);
+      border-radius: 999px;
+      background: rgba(255, 250, 240, .66);
+      box-shadow: 0 18px 48px rgba(47, 63, 54, .08);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      animation: fadeInUp .8s ease-out .45s both;
+    }
+    .ode-hero-stat {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 0 1.75rem;
+    }
+    .ode-hero-stat-num {
+      font-size: 2.15rem;
+      font-weight: 900;
+      background: linear-gradient(135deg, #0f766e, #b45309);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      line-height: 1.2;
+    }
+    .ode-hero-stat-label {
+      font-size: .82rem;
+      color: var(--muted);
+      font-weight: 600;
+      margin-top: .2rem;
+    }
+    .ode-hero-stat-divider {
+      width: 1px;
+      height: 42px;
+      background: linear-gradient(180deg, transparent, rgba(112, 92, 64, .34), transparent);
+    }
+    .publication-links {
+      margin-top: 2rem;
+      animation: fadeInUp .8s ease-out .58s both;
+    }
+    .publication-links .button.is-dark,
+    .publication-links .button.is-dark.is-static {
+      position: relative;
+      overflow: hidden;
+      border-radius: 999px;
+      background: #17231f;
+      border: none;
+      font-weight: 700;
+      padding-left: 1.05rem;
+      padding-right: 1.05rem;
+      transition: transform .2s, box-shadow .2s;
+    }
+    .publication-links .button.is-dark:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 32px rgba(15, 118, 110, .20);
+    }
+    .publication-links .button.is-dark::after {
+      content: "";
+      position: absolute;
+      inset: -2px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #0f766e, #b45309, #17231f);
+      z-index: -1;
+      opacity: 0;
+      transition: opacity .3s;
+      filter: blur(12px);
+    }
+    .publication-links .button.is-dark:hover::after { opacity: .5; }
+    .ode-hero-authors {
+      max-width: 1020px;
+      margin: 2rem auto 0;
+      animation: fadeInUp .8s ease-out .72s both;
+      font-family: "Times New Roman", Times, serif;
+    }
+    .ode-hero-authors span {
+      display: inline-block;
+      margin: .28rem .43rem;
+      font-size: 1.03rem;
+      line-height: 1.55;
+      color: #4e5f58;
+      font-weight: 600;
+    }
+    .ode-hero-authors sup,
+    .ode-hero-affil sup {
+      color: var(--blue);
+      font-size: .72em;
+      font-weight: 700;
+    }
+    .ode-hero-affil {
+      font-size: .95rem;
+      line-height: 1.65;
+      color: #8b7a65;
+      margin: .75rem auto 0;
+      max-width: 920px;
+      animation: fadeInUp .8s ease-out .85s both;
+      font-family: "Times New Roman", Times, serif;
+    }
+    .ode-scroll-hint {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin-top: 2.6rem;
+      animation: fadeInUp .8s ease-out 1s both;
+    }
+    .ode-scroll-hint span {
+      display: block;
+      width: 14px;
+      height: 14px;
+      border-right: 2px solid #8b7a65;
+      border-bottom: 2px solid #8b7a65;
+      transform: rotate(45deg);
+      margin: -5px 0;
+      animation: scrollChevron 2s infinite;
+    }
+    .ode-scroll-hint span:nth-child(2) { animation-delay: .15s; }
+    .ode-scroll-hint span:nth-child(3) { animation-delay: .3s; }
+    @keyframes scrollChevron {
+      0% { opacity: 0; transform: rotate(45deg) translate(-4px, -4px); }
+      50% { opacity: 1; }
+      100% { opacity: 0; transform: rotate(45deg) translate(4px, 4px); }
+    }
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .section {
+      position: relative;
+      padding: 5rem 0;
+    }
+    .section + .section::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 120px;
+      height: 3px;
+      border-radius: 2px;
+      background: linear-gradient(90deg, #0f766e, #b45309, #2f3f36);
+    }
+    .ode-showcase {
+      background: linear-gradient(180deg, #fffaf0 0%, #ffffff 100%);
+    }
+    #method { background: linear-gradient(180deg, #f7f1e7, #fffaf5); }
+    #harness-ablation { background: linear-gradient(180deg, #fff, #f6f1e8); }
+    #static-vs-evolution { background: linear-gradient(180deg, #f6f1e8, #fffaf5); }
+    #ode-mechanism { background: linear-gradient(180deg, #fffaf5, #f4efe4); }
+    #citation { background: #fffaf5; }
+    .section-title-block {
+      max-width: 900px;
+      margin: 0 auto 2.5rem;
+      text-align: center;
+    }
+    .title.is-3 {
+      font-size: clamp(2rem, 3vw, 3rem);
+      font-family: "Castoro", Georgia, serif;
+      font-weight: 400;
+      letter-spacing: -.035em;
+      color: var(--ink);
+      margin-bottom: .75rem;
+    }
+    .section-subtitle {
+      color: var(--muted);
+      font-size: 1.08rem;
+      line-height: 1.75;
+    }
+    .ode-main-figure {
+      max-width: 1080px;
+      margin: 0 auto;
+      border-radius: 20px !important;
+      overflow: hidden;
+      box-shadow: 0 20px 60px rgba(15, 23, 42, .10), 0 1px 3px rgba(15, 23, 42, .06);
+      border: 1px solid rgba(232, 220, 200, .86);
+      background: #fff;
+      transition: transform .5s cubic-bezier(.16, 1, .3, 1), box-shadow .5s;
+    }
+    .ode-main-figure:hover {
+      transform: translateY(-6px) scale(1.005);
+      box-shadow: 0 30px 80px rgba(15, 118, 110, .13), 0 1px 3px rgba(47, 63, 54, .06);
+    }
+    .ode-main-figure img {
+      width: 100%;
+      display: block;
+      border-radius: 0 !important;
+    }
+    .figure-caption {
+      color: var(--muted);
+      font-size: .92rem;
+      text-align: center;
+      margin-top: .85rem;
+    }
+    .overview-figure {
+      max-width: 1320px;
+      border-radius: 14px !important;
+      box-shadow: 0 16px 44px rgba(15, 23, 42, .08), 0 1px 2px rgba(15, 23, 42, .05);
+    }
+    .overview-caption {
+      max-width: 820px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+    .abstract-card {
+      max-width: 980px;
+      margin: 0 auto;
+      background: rgba(255, 250, 240, .86);
+      border: 1px solid rgba(232, 220, 200, .92);
+      border-radius: 18px;
+      box-shadow: 0 16px 44px rgba(47, 63, 54, .08);
+      padding: 2rem;
+      color: #33443d;
+      font-size: 1.04rem;
+      text-align: justify;
+    }
+    .ode-cap-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.5rem;
+      max-width: 1120px;
+      margin: 0 auto;
+    }
+    .ode-cap-card {
+      background: linear-gradient(135deg, #fffaf0 0%, #f3f7ef 100%);
+      border: 1px solid rgba(232, 220, 200, .78);
+      border-radius: 16px;
+      padding: 2rem 1.75rem;
+      transition: transform .35s cubic-bezier(.16, 1, .3, 1), box-shadow .35s, border-color .35s;
+      position: relative;
+      overflow: hidden;
+    }
+    .ode-cap-card::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, #0f766e, #b45309);
+      opacity: 0;
+      transition: opacity .3s;
+    }
+    .ode-cap-card:hover::before { opacity: 1; }
+    .ode-cap-card:hover {
+      transform: translateY(-6px);
+      box-shadow: 0 16px 48px rgba(15, 118, 110, .11);
+      border-color: rgba(15, 118, 110, .24);
+    }
+    .ode-cap-icon {
+      width: 52px;
+      height: 52px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #0f766e, #b45309);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 1.25rem;
+      font-size: 1.3rem;
+      color: #fff;
+      box-shadow: 0 4px 16px rgba(15, 118, 110, .22);
+    }
+    .ode-cap-card h4 {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--ink);
+      margin-bottom: .6rem;
+    }
+    .ode-cap-card p {
+      font-size: .92rem;
+      color: var(--muted);
+      line-height: 1.65;
+      margin: 0;
+    }
+    .method-card {
+      background: linear-gradient(135deg, #fffaf0, #eef6ee);
+      border-left: 4px solid transparent;
+      border-image: linear-gradient(180deg, #0f766e, #b45309) 1;
+      border-radius: 0 12px 12px 0;
+      padding: 1.5rem 1.75rem;
+      margin: 1.25rem 0;
+      transition: transform .3s, box-shadow .3s;
+      position: relative;
+      overflow: hidden;
+    }
+    .method-card:hover {
+      transform: translateX(5px);
+      box-shadow: 0 8px 24px rgba(15, 118, 110, .10);
+    }
+    .method-card h4 {
+      margin: 0 0 .5rem;
+      color: var(--ink);
+      font-weight: 800;
+    }
+    .finding-box {
+      background: #fff6df;
+      border-left: 4px solid transparent;
+      border-image: linear-gradient(180deg, #f59e0b, #f97316) 1;
+      border-radius: 0 12px 12px 0;
+      padding: 1.25rem 1.5rem;
+      transition: transform .3s, box-shadow .3s;
+    }
+    .finding-box:hover {
+      transform: translateX(4px);
+      box-shadow: 0 4px 16px rgba(245, 158, 11, .12);
+    }
+    .results-layout {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1.75rem;
+      align-items: center;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+    .results-summary {
+      max-width: 980px;
+      margin: 0 auto;
+      width: 100%;
+    }
+    .results-figure {
+      max-width: 960px;
+      width: 100%;
+      margin: 0 auto !important;
+    }
+    .stat-card {
+      background: linear-gradient(135deg, #fffaf0 0%, #eef6ee 100%);
+      border-radius: 12px;
+      padding: 1.35rem;
+      text-align: center;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, .06);
+      border: 1px solid rgba(232, 220, 200, .82);
+      transition: transform .3s, box-shadow .3s;
+    }
+    .stat-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 8px 20px rgba(15, 118, 110, .12);
+    }
+    .stat-number {
+      font-size: 2rem;
+      font-weight: 800;
+      background: linear-gradient(135deg, #0f766e, #b45309);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      display: block;
+      margin-bottom: .25rem;
+    }
+    .stat-label {
+      color: var(--muted);
+      font-size: .9rem;
+      font-weight: 600;
+    }
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 1rem;
+      margin-bottom: 1rem;
+    }
+    .analysis-figure {
+      max-width: 1240px;
+      width: 100%;
+      margin: 0 auto !important;
+    }
+    .analysis-note {
+      max-width: 980px;
+      margin: 1.2rem auto 0;
+      color: #33443d;
+      line-height: 1.7;
+    }
+    .figure-explainer {
+      max-width: 1120px;
+      margin: 1.35rem auto 0;
+      padding: 1.35rem 1.45rem;
+      border: 1px solid rgba(232, 220, 200, .88);
+      border-radius: 18px;
+      background: rgba(255, 250, 240, .82);
+      box-shadow: 0 12px 34px rgba(47, 63, 54, .07);
+      color: #33443d;
+      line-height: 1.68;
+    }
+    .figure-explainer h4 {
+      margin: 0 0 .55rem;
+      color: var(--ink);
+      font-size: 1.02rem;
+      font-weight: 800;
+    }
+    .figure-explainer p {
+      margin: 0;
+      color: #42544d;
+      font-size: .98rem;
+    }
+    .explainer-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: .9rem;
+      margin-top: 1rem;
+    }
+    .explainer-card {
+      background: #fff;
+      border: 1px solid rgba(232, 220, 200, .82);
+      border-radius: 13px;
+      padding: .95rem 1rem;
+    }
+    .explainer-card strong {
+      display: block;
+      color: var(--blue);
+      font-size: .92rem;
+      margin-bottom: .35rem;
+    }
+    .explainer-card p {
+      font-size: .9rem;
+      line-height: 1.62;
+      color: var(--muted);
+    }
+    pre {
+      background: linear-gradient(135deg, #13211d 0%, #26362f 100%) !important;
+      color: #e8f3ea;
+      border: 1px solid rgba(15, 118, 110, .22) !important;
+      border-radius: 16px;
+      padding: 1.35rem;
+      white-space: pre-wrap;
+      position: relative;
+      overflow: hidden;
+    }
+    pre::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, #0f766e, #b45309, #2f3f36);
+    }
+    .footer {
+      background: linear-gradient(135deg, #13211d 0%, #26362f 50%, #13211d 100%) !important;
+      color: rgba(255, 255, 255, .68);
+      padding: 2.4rem 0;
+      text-align: center;
+    }
+    .reveal {
+      opacity: 0;
+      transform: translateY(34px);
+      transition: opacity .8s cubic-bezier(.16, 1, .3, 1), transform .8s cubic-bezier(.16, 1, .3, 1);
+    }
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    @media (max-width: 960px) {
+      .ode-cap-grid,
+      .explainer-grid,
+      .results-layout {
+        grid-template-columns: 1fr;
+      }
+      .stats-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .navbar-menu {
+        background: rgba(255, 250, 240, .96);
+      }
+    }
+    @media (max-width: 640px) {
+      .ode-hero-stats {
+        flex-wrap: wrap;
+        gap: 1rem;
+        width: 100%;
+        border-radius: 24px;
+      }
+      .ode-hero-stat-divider { display: none; }
+      .ode-hero-stat { padding: 0 1rem; }
+      .publication-title .title-line {
+        font-size: 2rem;
+        white-space: normal;
+      }
+      .section { padding: 3.5rem 0; }
+      .stats-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <nav class="navbar is-fixed-top" role="navigation" aria-label="main navigation">
+    <div class="container">
+      <div class="navbar-brand">
+        <a class="navbar-item" href="#top" aria-label="ODE home">
+          <span class="ode-brand"><span class="ode-brand-mark"></span><span>ODE</span></span>
+        </a>
+        <a role="button" class="navbar-burger" aria-label="menu" aria-expanded="false" data-target="mainNav">
+          <span aria-hidden="true"></span>
+          <span aria-hidden="true"></span>
+          <span aria-hidden="true"></span>
+        </a>
+      </div>
+      <div id="mainNav" class="navbar-menu">
+        <div class="navbar-end">
+          <a class="navbar-item" href="#overview">Overview</a>
+          <a class="navbar-item" href="#capabilities">Capabilities</a>
+          <a class="navbar-item" href="#abstract">Abstract</a>
+          <a class="navbar-item" href="#method">Method</a>
+          <a class="navbar-item" href="#experiments">Experiments</a>
+          <a class="navbar-item" href="#harness-ablation">Harness</a>
+          <a class="navbar-item" href="#static-vs-evolution">Evolution</a>
+          <a class="navbar-item" href="#ode-mechanism">Mechanism</a>
+          <a class="navbar-item" href="#citation">Citation</a>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <section class="hero ode-hero" id="top">
+    <div class="hero-orb orb-1"></div>
+    <div class="hero-orb orb-2"></div>
+    <div class="hero-orb orb-3"></div>
+    <div class="hero-body">
+      <div class="container">
+        <div class="has-text-centered">
+          <h1 class="publication-title">
+            <span class="title-line">On-Policy Data Evolution for Multimodal Deep Search</span>
+            <span class="title-line">Visual-Native Multimodal Deep Search Agents</span>
+          </h1>
+          <div class="ode-hero-stats">
+            <div class="ode-hero-stat">
+              <span class="ode-hero-stat-num">8</span>
+              <span class="ode-hero-stat-label">Benchmarks</span>
+            </div>
+            <div class="ode-hero-stat-divider"></div>
+            <div class="ode-hero-stat">
+              <span class="ode-hero-stat-num">24.9&rarr;39.0</span>
+              <span class="ode-hero-stat-label">Qwen3-VL-8B Avg.</span>
+            </div>
+            <div class="ode-hero-stat-divider"></div>
+            <div class="ode-hero-stat">
+              <span class="ode-hero-stat-num">30.6&rarr;41.5</span>
+              <span class="ode-hero-stat-label">Qwen3-VL-30B Avg.</span>
+            </div>
+            <div class="ode-hero-stat-divider"></div>
+            <div class="ode-hero-stat">
+              <span class="ode-hero-stat-num">9</span>
+              <span class="ode-hero-stat-label">Core Tools</span>
+            </div>
+          </div>
+
+          <div class="publication-links">
+            <span class="link-block">
+              <a class="button is-dark" href="https://arxiv.org/abs/2605.10832" target="_blank" rel="noopener noreferrer">
+                <span class="icon"><i class="fas fa-file-alt"></i></span><span>arXiv</span>
+              </a>
+            </span>
+            <span class="link-block">
+              <a class="button is-dark" href="./2605.10832v1.pdf" target="_blank" rel="noopener noreferrer">
+                <span class="icon"><i class="fas fa-file-pdf"></i></span><span>PDF</span>
+              </a>
+            </span>
+            <span class="link-block">
+              <a class="button is-dark" href="#citation">
+                <span class="icon"><i class="fas fa-quote-right"></i></span><span>BibTeX</span>
+              </a>
+            </span>
+            <span class="link-block">
+              <a class="button is-dark" href="https://github.com/JoeYing1019/ODE" target="_blank" rel="noopener noreferrer">
+                <span class="icon"><i class="fas fa-code"></i></span><span>Code</span>
+              </a>
+            </span>
+          </div>
+
+          <div class="ode-hero-authors">
+            <span>Shijue Huang<sup>&alpha;</sup></span>
+            <span>Hangyu Guo<sup>&alpha;</sup></span>
+            <span>Chenxin Li<sup>&beta;</sup></span>
+            <span>Junting Lu<sup>&sigma;</sup></span>
+            <span>Xinyu Geng<sup>&alpha;</sup></span>
+            <span>Zhaochen Su<sup>&alpha;</sup></span>
+            <span>Zhenyu Li<sup>&delta;</sup></span>
+            <span>Shuang Chen<sup>&beta;</sup></span>
+            <span>Hongru Wang<sup>&mu;</sup></span>
+            <span>Yi R. (May) Fung<sup>&alpha;</sup></span>
+          </div>
+          <div class="ode-hero-affil">
+            <sup>&alpha;</sup>HKUST &nbsp;&nbsp; <sup>&beta;</sup>CUHK &nbsp;&nbsp;
+            <sup>&sigma;</sup>Peking University &nbsp;&nbsp; <sup>&delta;</sup>Tsinghua University
+            &nbsp;&nbsp; <sup>&mu;</sup>University of Edinburgh
+          </div>
+
+          <a href="#overview" class="ode-scroll-hint" aria-label="scroll down">
+            <span></span><span></span><span></span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section ode-showcase" id="overview">
+    <div class="container">
+      <div class="section-title-block reveal">
+        <h2 class="title is-3">What is ODE?</h2>
+        <p class="section-subtitle">
+          ODE treats multimodal deep-search data construction as an adaptive loop over the same
+          visual-native harness used by the target policy.
+        </p>
+      </div>
+      <figure class="image ode-main-figure overview-figure reveal">
+        <img src="./figs/ode/main.png" alt="Overview of ODE and the visual-native agent harness">
+      </figure>
+      <div class="figure-explainer reveal">
+        <h4>Two coupled components: a stateful visual workspace and an evolving data generator.</h4>
+        <p>
+          The left half shows the visual-native harness. The original task image and every image returned by search,
+          browsing, visual search, or image manipulation are registered as reusable <code>&lt;image:N&gt;</code>
+          handles, so later tools can crop, search, rotate, or inspect evidence produced by earlier steps. The right
+          half shows ODE: a forward pipeline proposes seeds, explores web evidence, organizes multimodal evidence
+          graphs, and curates verifiable tasks, while a backward pipeline rolls out the teacher or current policy,
+          diagnoses the traces with SFT/RL rubrics, and updates the next epoch's generation configuration.
+        </p>
+        <div class="explainer-grid">
+          <div class="explainer-card">
+            <strong>Image Bank reference protocol</strong>
+            <p>Images are no longer transient observations. They become addressable visual state that can be reused by later tool calls.</p>
+          </div>
+          <div class="explainer-card">
+            <strong>Visual-native rollout</strong>
+            <p>The example chains zoom-in, visual search, web search, and another zoom-in to identify and verify the location.</p>
+          </div>
+          <div class="explainer-card">
+            <strong>Closed-loop evolution</strong>
+            <p>Rollout feedback edits the generator configuration instead of scaling a fixed curation recipe unchanged.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="capabilities">
+    <div class="container">
+      <div class="section-title-block reveal">
+        <h2 class="title is-3">Key Capabilities</h2>
+        <p class="section-subtitle">Six components behind visual-native interaction, closed-loop data evolution, and policy-facing training.</p>
+      </div>
+      <div class="ode-cap-grid">
+        <div class="ode-cap-card reveal">
+          <div class="ode-cap-icon"><i class="fas fa-images"></i></div>
+          <h4>Image Bank Reference Protocol</h4>
+          <p>Every initial or tool-returned image receives an addressable handle, making intermediate visual evidence reusable across later tool calls.</p>
+        </div>
+        <div class="ode-cap-card reveal">
+          <div class="ode-cap-icon"><i class="fas fa-search"></i></div>
+          <h4>Visual-Native Tool Harness</h4>
+          <p>Search, browsing, visual search, image manipulation, and Python computation operate in one shared multimodal workspace.</p>
+        </div>
+        <div class="ode-cap-card reveal">
+          <div class="ode-cap-icon"><i class="fas fa-sync-alt"></i></div>
+          <h4>Closed-Loop Data Evolution</h4>
+          <p>Candidate tasks are rolled out by the target policy, diagnosed by trace rubrics, and used to update the next data-generation configuration.</p>
+        </div>
+        <div class="ode-cap-card reveal">
+          <div class="ode-cap-icon"><i class="fas fa-chalkboard-teacher"></i></div>
+          <h4>SFT Trace Curation</h4>
+          <p>ODE selects teacher trajectories that are visually grounded, tool-effective, and diverse enough to teach useful agent behavior.</p>
+        </div>
+        <div class="ode-cap-card reveal">
+          <div class="ode-cap-icon"><i class="fas fa-brain"></i></div>
+          <h4>Policy-Facing RL Tasks</h4>
+          <p>For RL, ODE shifts task difficulty toward the current policy's learning frontier rather than scaling a fixed recipe.</p>
+        </div>
+        <div class="ode-cap-card reveal">
+          <div class="ode-cap-icon"><i class="fas fa-chart-line"></i></div>
+          <h4>Strong Same-Harness Gains</h4>
+          <p>Across eight benchmarks, ODE raises Qwen3-VL agents from 24.9 to 39.0 at 8B and from 30.6 to 41.5 at 30B.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="abstract">
+    <div class="container">
+      <div class="section-title-block reveal">
+        <h2 class="title is-3">Abstract</h2>
+      </div>
+      <div class="abstract-card reveal">
+        <p>
+          Multimodal deep search requires an agent to solve open-world problems by chaining search,
+          tool use, and visual reasoning over evolving textual and visual context. Existing tool-use
+          harnesses often treat images returned by search, browsing, or transformation as transient outputs,
+          so intermediate visual evidence cannot be re-consumed by later tools. Training data is also
+          usually built by fixed curation recipes that cannot track the target agent's evolving capability.
+        </p>
+        <p>
+          We introduce a visual-native agent harness centered on an Image Bank reference protocol, which
+          registers every tool-returned image as an addressable reference and makes intermediate visual
+          evidence reusable by later tools. On top of this harness, On-policy Data Evolution runs a closed-loop
+          data generator that refines itself across rounds from rollouts of the policy being trained.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="method">
+    <div class="container">
+      <div class="section-title-block reveal">
+        <h2 class="title is-3">Method</h2>
+        <p class="section-subtitle">The method combines a visual-native workspace with policy-feedback data construction.</p>
+      </div>
+      <div class="columns is-centered">
+        <div class="column is-10">
+          <div class="method-card reveal">
+            <h4><span class="icon"><i class="fas fa-layer-group"></i></span> Visual-Native Agent Harness</h4>
+            <p>
+              The harness unifies nine core tools in a shared workspace. The Image Bank reference protocol
+              stores the original task image and every tool-returned image as reusable visual state, enabling
+              crop-conditioned retrieval, iterative zoom-and-search, and evidence accumulation.
+            </p>
+          </div>
+          <div class="method-card reveal">
+            <h4><span class="icon"><i class="fas fa-route"></i></span> Forward Curation</h4>
+            <p>
+              The data generator proposes seeds, explores web evidence, organizes multimodal evidence graphs,
+              and curates verifiable tasks with capability and difficulty annotations.
+            </p>
+          </div>
+          <div class="method-card reveal">
+            <h4><span class="icon"><i class="fas fa-sliders-h"></i></span> Backward Optimization</h4>
+            <p>
+              Rollout traces are judged and analyzed with shared and mode-specific rubrics. Diagnoses are
+              aggregated into configuration updates that repair the generator stage responsible for each failure.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="experiments">
+    <div class="container">
+      <div class="section-title-block reveal">
+        <h2 class="title is-3">Experiments</h2>
+        <p class="section-subtitle">ODE is evaluated on eight multimodal deep-search and multimodal reasoning benchmarks.</p>
+      </div>
+      <div class="results-layout">
+        <div class="results-summary reveal">
+          <div class="stats-grid">
+            <div class="stat-card">
+              <span class="stat-number">+14.1</span>
+              <span class="stat-label">8B average gain</span>
+            </div>
+            <div class="stat-card">
+              <span class="stat-number">+10.9</span>
+              <span class="stat-label">30B average gain</span>
+            </div>
+            <div class="stat-card">
+              <span class="stat-number">39.0</span>
+              <span class="stat-label">ODE-8B-RL avg.</span>
+            </div>
+            <div class="stat-card">
+              <span class="stat-number">41.5</span>
+              <span class="stat-label">ODE-30B-RL avg.</span>
+            </div>
+          </div>
+          <div class="finding-box">
+            <strong>Main insight.</strong> Tool access alone is not enough. ODE improves the policy by
+            curating trajectories and tasks that demonstrate when to search, inspect visual evidence,
+            chain tools, and synthesize grounded answers.
+          </div>
+        </div>
+        <figure class="image ode-main-figure results-figure reveal">
+          <img src="./figs/ode/main_res.png" alt="Main results table">
+        </figure>
+        <div class="figure-explainer reveal">
+          <h4>Main result: ODE improves the same backbones under the same visual-native harness.</h4>
+          <p>
+            The table compares direct-answer MLLMs, general agent workflows with external tools, dedicated multimodal
+            search agents, and ODE-trained Qwen3-VL agents. ODE raises the 8B agent from 24.9 to 39.0 average accuracy
+            and the 30B agent from 30.6 to 41.5, with gains concentrated on benchmarks that require iterative evidence
+            gathering, visual grounding, and search-oriented reasoning. This separates tool access from tool competence:
+            the model benefits from training traces that teach when to search, when to inspect visual evidence, and how
+            to synthesize retrieved evidence into a grounded answer.
+          </p>
+          <div class="explainer-grid">
+            <div class="explainer-card">
+              <strong>Same-harness comparison</strong>
+              <p>The gains are measured under the same tool environment, so the difference comes from training data and policy learning.</p>
+            </div>
+            <div class="explainer-card">
+              <strong>8B result</strong>
+              <p>ODE-8B-RL reaches 39.0 average accuracy, exceeding the Gemini-2.5 Pro agent-workflow average reported in the table.</p>
+            </div>
+            <div class="explainer-card">
+              <strong>30B result</strong>
+              <p>The larger Qwen3-VL backbone also benefits, improving to 41.5 average accuracy after SFT and RL.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="harness-ablation">
+    <div class="container">
+      <div class="section-title-block reveal">
+        <h2 class="title is-3">Visual-Native Harness Ablation</h2>
+        <p class="section-subtitle">
+          Reusable Image Bank references make intermediate visual evidence actionable across later tool calls.
+        </p>
+      </div>
+      <figure class="image ode-main-figure analysis-figure reveal">
+        <img src="./figs/ode/harness_analysis_fig3.png" alt="Visual-native harness ablation">
+      </figure>
+      <div class="figure-explainer reveal">
+        <h4>Figure 3 isolates the effect of making intermediate images reusable.</h4>
+        <p>
+          The ablated harness still shows tool-returned images to the model, but removes their reusable
+          <code>&lt;image:N&gt;</code> references, so those images cannot become inputs to later image-consuming tools.
+          The full harness performs better on visually grounded and search-heavy benchmarks, with the largest gains
+          appearing where secondary image reuse is most active. The downstream tool distribution further shows that
+          reused images are mainly consumed by zoom-in and visual search, indicating that the Image Bank supports
+          iterative visual refinement rather than passive image viewing.
+        </p>
+        <div class="explainer-grid">
+          <div class="explainer-card">
+            <strong>Performance effect</strong>
+            <p>The full harness improves over the no-reuse ablation on key benchmarks such as MMBC, HLE-VL, and MMSearch+.</p>
+          </div>
+          <div class="explainer-card">
+            <strong>Reuse explains gains</strong>
+            <p>Benchmarks with more secondary image-use calls tend to show larger accuracy gains from the full harness.</p>
+          </div>
+          <div class="explainer-card">
+            <strong>What reuse enables</strong>
+            <p>Intermediate images are cropped and searched again, turning tool outputs into working visual evidence.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="static-vs-evolution">
+    <div class="container">
+      <div class="section-title-block reveal">
+        <h2 class="title is-3">Data Evolution vs. Static Synthesis</h2>
+        <p class="section-subtitle">
+          ODE is compared with a matched static recipe to isolate the value of rollout-feedback evolution.
+        </p>
+      </div>
+      <figure class="image ode-main-figure analysis-figure reveal">
+        <img src="./figs/ode/static_vs_evolution_fig.png" alt="Static synthesis versus data evolution">
+      </figure>
+      <div class="figure-explainer reveal">
+        <h4>Figure 4 tests whether closed-loop evolution matters beyond a fixed synthesis recipe.</h4>
+        <p>
+          The static baseline uses the initial ODE configuration and runs only the forward generation pipeline, without
+          rollout-based analysis or configuration optimization. Under matched data scale, evolved SFT traces outperform
+          the static recipe and contain stronger supervision patterns: more traces with tool-produced images, more
+          high-density visual traces with 4+ tool images, more multi-step tool calls, more visual+search strategies, and
+          broader raw tool-chain and abstract strategy diversity. For RL, both datasets start from the same ODE-8B-SFT
+          checkpoint, but the evolved RL tasks produce stronger downstream gains, showing that policy-facing data needs
+          feedback from the current policy rather than only verifiable task generation.
+        </p>
+        <div class="explainer-grid">
+          <div class="explainer-card">
+            <strong>SFT traces</strong>
+            <p>Evolution improves imitation data by shifting supervision toward visual evidence, multi-step solving, and mixed tool strategies.</p>
+          </div>
+          <div class="explainer-card">
+            <strong>Diversity metrics</strong>
+            <p>Tool-chain diversity counts raw tool-call sequences, while strategy diversity groups them into higher-level solving families.</p>
+          </div>
+          <div class="explainer-card">
+            <strong>RL data</strong>
+            <p>Evolved RL tasks are better matched to the policy's learning frontier than tasks from the static initial recipe.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="ode-mechanism">
+    <div class="container">
+      <div class="section-title-block reveal">
+        <h2 class="title is-3">Mechanism Analysis of ODE</h2>
+        <p class="section-subtitle">
+          Trace statistics show how ODE changes the data distribution across evolution.
+        </p>
+      </div>
+      <figure class="image ode-main-figure analysis-figure reveal">
+        <img src="./figs/ode/radar_trace_comprehensive.png" alt="Mechanism analysis of ODE">
+      </figure>
+      <div class="figure-explainer reveal">
+        <h4>Figure 5 shows how ODE changes the generator differently for SFT and RL.</h4>
+        <p>
+          The score trends and radar profiles show that the same evolution loop moves in mode-specific directions.
+          In SFT mode, ODE improves teacher-trace dimensions such as visual dependency, step appropriateness, and
+          tool-pattern diversity while keeping verifiability high. The behavior statistics clarify the mechanism:
+          evolved SFT traces use fewer tool calls overall, but produce more dynamic images and more image-input calls,
+          meaning they are not simply longer traces; more supervision is carried by intermediate visual evidence. In RL
+          mode, evolution increases information complexity, capability requirement, difficulty match, and learning
+          utility, and the resulting rollouts use more tools, more dynamic images, and more image-input calls.
+        </p>
+        <div class="explainer-grid">
+          <div class="explainer-card">
+            <strong>Dynamic images</strong>
+            <p>Tool-produced images acquired during rollout, excluding the original task image.</p>
+          </div>
+          <div class="explainer-card">
+            <strong>Image-input calls</strong>
+            <p>Tool invocations that take an image reference as input, measuring whether visual state is re-consumed.</p>
+          </div>
+          <div class="explainer-card">
+            <strong>Central mechanism</strong>
+            <p>Rollout feedback steers the generator toward data that exposes missing capabilities and gives stronger training signal.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="citation">
+    <div class="container">
+      <div class="section-title-block reveal">
+        <h2 class="title is-3">Citation</h2>
+      </div>
+      <pre class="reveal">@article{huang2026towards,
+  title={Towards On-Policy Data Evolution for Visual-Native Multimodal Deep Search Agents},
+  author={Huang, Shijue and Guo, Hangyu and Li, Chenxin and Lu, Junting and Geng, Xinyu and Su, Zhaochen and Li, Zhenyu and Chen, Shuang and Wang, Hongru and Fung, Yi R.},
+  journal={arXiv preprint arXiv:2605.10832},
+  year={2026}
+}</pre>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <div class="container">
+      <p>Project page for <em>Towards On-Policy Data Evolution for Visual-Native Multimodal Deep Search Agents</em>.</p>
+    </div>
+  </footer>
+
+  <script defer src="./js/fontawesome.all.min.js"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      const burgers = Array.from(document.querySelectorAll(".navbar-burger"));
+      burgers.forEach((burger) => {
+        burger.addEventListener("click", () => {
+          const target = document.getElementById(burger.dataset.target);
+          burger.classList.toggle("is-active");
+          if (target) target.classList.toggle("is-active");
+        });
+      });
+
+      document.querySelectorAll('a[href^="#"]').forEach((link) => {
+        link.addEventListener("click", (event) => {
+          const target = document.querySelector(link.getAttribute("href"));
+          if (!target) return;
+          event.preventDefault();
+          target.scrollIntoView({ behavior: "smooth", block: "start" });
+        });
+      });
+
+      const observer = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) entry.target.classList.add("visible");
+        });
+      }, { threshold: 0.12 });
+      document.querySelectorAll(".reveal").forEach((el) => observer.observe(el));
+
+      const hero = document.querySelector(".hero");
+      const orbs = document.querySelectorAll(".hero-orb");
+      if (hero && orbs.length) {
+        hero.addEventListener("mousemove", (event) => {
+          const rect = hero.getBoundingClientRect();
+          const x = (event.clientX - rect.left) / rect.width - 0.5;
+          const y = (event.clientY - rect.top) / rect.height - 0.5;
+          orbs.forEach((orb, index) => {
+            const strength = (index + 1) * 10;
+            orb.style.transform = `translate(${x * strength}px, ${y * strength}px)`;
+          });
+        });
+      }
+    });
+  </script>
+</body>
+</html>
